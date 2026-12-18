@@ -64,3 +64,14 @@ SPLITS_CSV = RESULTS_DIR / "splits.csv"
 NORM_STATS_JSON = RESULTS_DIR / "norm_stats.json"
 for d in (PLOTS_DIR, PREDICTIONS_DIR):
     d.mkdir(parents=True, exist_ok=True)
+
+# ---- Phase 4 : entraînement ----
+MODELS_DIR = PROJECT_ROOT / "models"
+MODELS_DIR.mkdir(parents=True, exist_ok=True)
+BEST_MODEL_PATH = MODELS_DIR / "best_model.pth"
+HISTORY_CSV = RESULTS_DIR / "history.csv"
+EPOCHS = 50
+LEARNING_RATE = 1e-3
+PATIENCE = 10            # Early stopping
+SCHEDULER_PATIENCE = 3   # ReduceLROnPlateau
+BCE_WEIGHT, DICE_WEIGHT = 0.5, 0.5
