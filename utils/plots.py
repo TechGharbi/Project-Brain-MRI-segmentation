@@ -68,15 +68,22 @@ def plot_threshold_sweep(sweep_df, best_thr, save_path):
 
 def show_predictions(rows, save_path):
     """rows : liste de dict(image, gt, pred, title). Colonnes : Image | Vérité terrain |
-    Prédiction | Superposition (prédiction en cyan)."""
+    Prédiction | Superposition (prédiction en cyan). La description de chaque ligne est
+    écrite au-dessus de la ligne ; les noms de colonnes uniquement sur la première."""
     n = len(rows)
-    fig, axes = plt.subplots(n, 4, figsize=(12, 3 * n))
+    fig, axes = plt.subplots(n, 4, figsize=(12, 3.5 * n))
     axes = np.atleast_2d(axes)
-    for ax_row, r in zip(axes, rows):
+    names = ("Image IRM", "Vérité terrain", "Prédiction", "Superposition")
+    for k, (ax_row, r) in enumerate(zip(axes, rows)):
         panels = (r["image"], r["gt"], r["pred"], overlay_mask(r["image"], r["pred"]))
-        names = ("Image IRM", "Vérité terrain", "Prédiction", "Superposition")
-        for ax, data, name in zip(ax_row, panels, names):
-            ax.imshow(data, cmap="gray" if data.ndim == 2 else None, vmin=0, vmax=1 if data.ndim == 2 else None)
-            ax.set_title(name, fontsize=9); ax.axis("off")
-        ax_row[0].text(0, -0.12, r["title"], transform=ax_row[0].transAxes, fontsize=8)
-    fig.tight_layout(); fig.savefig(save_path, dpi=130, bbox_inches="tight"); plt.show()
+        for j, (ax, data) in enumerate(zip(ax_row, panels)):
+            ax.imshow(data, cmap="gray" if data.ndim == 2 else None,
+                      vmin=0 if data.ndim == 2 else None, vmax=1 if data.ndim == 2 else None)
+            ax.axis("off")
+            if k == 0:
+                ax.set_title(names[j], fontsize=9, pad=30 if j == 0 else 6)
+        ax_row[0].text(0, 1.03, r["title"], transform=ax_row[0].transAxes,
+                       fontsize=8, va="bottom", ha="left")
+    fig.subplots_adjust(hspace=0.22, wspace=0.05, top=0.97, bottom=0.01)
+    fig.savefig(save_path, dpi=130, bbox_inches="tight")
+    plt.show()
